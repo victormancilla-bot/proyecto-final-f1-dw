@@ -1,0 +1,28 @@
+{
+	"name": "bronze_status_sql",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_sql_dw_f1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Bronze/SQL"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "statusId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "status",
+				"type": "nvarchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "bronze",
+			"table": "status"
+		}
+	}
+}

@@ -1,0 +1,48 @@
+{
+	"name": "bronze_pit_stops_sql",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_sql_dw_f1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Bronze/SQL"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "raceId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "driverId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "stop",
+				"type": "nvarchar"
+			},
+			{
+				"name": "lap",
+				"type": "nvarchar"
+			},
+			{
+				"name": "time",
+				"type": "nvarchar"
+			},
+			{
+				"name": "duration",
+				"type": "nvarchar"
+			},
+			{
+				"name": "milliseconds",
+				"type": "nvarchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "bronze",
+			"table": "pit_stops"
+		}
+	}
+}
