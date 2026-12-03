@@ -1,0 +1,11 @@
+{
+	"name": "adf-ucb-f1-13996297",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "mexicocentral"
+}
