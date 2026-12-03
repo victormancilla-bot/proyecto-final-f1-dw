@@ -1,0 +1,76 @@
+{
+	"name": "dt_silver_status",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_status_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_status_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "ClasificarStatus"
+				},
+				{
+					"name": "select1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          statusId as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(status_id = toInteger(trim(statusId)),",
+				"          status_description = trim(status),",
+				"          is_finished_flag = iif(trim(status) == 'Finished' || startsWith(trim(status), '+'), true(), false()),",
+				"          status_category = case(trim(status) == 'Finished' || startsWith(trim(status), '+'), 'Finished', in(['Accident', 'Collision', 'Spun off', 'Collision damage', 'Damage', 'Debris'], trim(status)), 'Accident', in(['Engine', 'Gearbox', 'Transmission', 'Clutch', 'Hydraulics', 'Electrical', 'Brakes', 'Suspension', 'Puncture', 'Overheating', 'Mechanical', 'Alternator', 'Turbo', 'Power Unit', 'Fuel pressure', 'Oil leak', 'Water leak', 'Throttle', 'Steering', 'Wheel', 'Driveshaft', 'Differential', 'Exhaust', 'Battery', 'ERS', 'Electronics', 'Radiator', 'Fuel system', 'Oil pressure', 'Tyre', 'Fire', 'Stalled', 'Out of fuel'], trim(status)), 'Mechanical', 'Other')) ~> ClasificarStatus",
+				"ClasificarStatus select(mapColumn(",
+				"          status_id,",
+				"          status_description,",
+				"          is_finished_flag,",
+				"          status_category",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          status_id as integer,",
+				"          status_description as string,",
+				"          status_category as string,",
+				"          is_finished_flag as boolean",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
