@@ -8,14 +8,77 @@
 		"typeProperties": {
 			"sources": [
 				{
+					"dataset": {
+						"referenceName": "bronze_lap_times_sql",
+						"type": "DatasetReference"
+					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_lap_times_sql",
+						"type": "DatasetReference"
+					},
+					"name": "SinkLapTimes"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiarLapTimes"
+				},
+				{
+					"name": "SelectLapTimes"
+				}
+			],
 			"scriptLines": [
-				"source(allowSchemaDrift: true,",
-				"     validateSchema: false) ~> source1"
+				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          lap as string,",
+				"          position as string,",
+				"          time as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(race_id = toInteger(trim(raceId)),",
+				"          driver_id = toInteger(trim(driverId)),",
+				"          lap_number = toShort(trim(lap)),",
+				"          lap_position = toShort(trim(position)),",
+				"          lap_time_ms = toInteger(trim(milliseconds)),",
+				"          lap_time_sec = toDecimal(toDouble(trim(milliseconds)) / 1000.0, 8, 3)) ~> LimpiarLapTimes",
+				"LimpiarLapTimes select(mapColumn(",
+				"          race_id,",
+				"          driver_id,",
+				"          lap_number,",
+				"          lap_position,",
+				"          lap_time_ms,",
+				"          lap_time_sec",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> SelectLapTimes",
+				"SelectLapTimes sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          lap_number as integer,",
+				"          lap_position as integer,",
+				"          lap_time_ms as integer,",
+				"          lap_time_sec as decimal(8,3)",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> SinkLapTimes"
 			]
 		}
 	}
