@@ -65,7 +65,7 @@
 				"          forename = initCap(trim(forename)),",
 				"          surname = initCap(trim(surname)),",
 				"          full_name = concat(initCap(trim(forename)), ' ', initCap(trim(surname))),",
-				"          dob = toDate(trim(dob), 'yyyy-MM-dd'),",
+				"          dob = coalesce(toDate(trim(dob), 'yyyy-MM-dd'), toDate(trim(dob), 'yyyy/MM/dd'), toDate(trim(dob), 'dd/MM/yyyy'), toDate(trim(dob), 'MM-dd-yyyy'), toDate(trim(dob), 'dd-MMM-yyyy')),",
 				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', iif(upper(trim(nationality)) == 'ARGENTINIAN', 'Argentine', initCap(trim(nationality))))) ~> LimpiarDrivers",
 				"LimpiarDrivers select(mapColumn(",
 				"          forename,",
