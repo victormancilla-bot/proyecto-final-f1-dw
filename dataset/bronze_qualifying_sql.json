@@ -1,0 +1,56 @@
+{
+	"name": "bronze_qualifying_sql",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_sql_dw_f1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Bronze/SQL"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "qualifyId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "raceId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "driverId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "constructorId",
+				"type": "nvarchar"
+			},
+			{
+				"name": "number",
+				"type": "nvarchar"
+			},
+			{
+				"name": "position",
+				"type": "nvarchar"
+			},
+			{
+				"name": "q1",
+				"type": "nvarchar"
+			},
+			{
+				"name": "q2",
+				"type": "nvarchar"
+			},
+			{
+				"name": "q3",
+				"type": "nvarchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "bronze",
+			"table": "qualifying"
+		}
+	}
+}
