@@ -15,7 +15,15 @@
 					"name": "source1"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_qualifying_sql",
+						"type": "DatasetReference"
+					},
+					"name": "SinkQualifying"
+				}
+			],
 			"transformations": [
 				{
 					"name": "LimpiarQualifying"
@@ -50,15 +58,6 @@
 				"          q2_ms = iif(isNull(q2) || trim(q2) == '' || trim(q2) == '\\\\N', toInteger(null()), toInteger(split(trim(q2), ':')[1]) * 60000 + toInteger(round(toDouble(split(trim(q2), ':')[2]) * 1000))),",
 				"          q3_ms = iif(isNull(q3) || trim(q3) == '' || trim(q3) == '\\\\N', toInteger(null()), toInteger(split(trim(q3), ':')[1]) * 60000 + toInteger(round(toDouble(split(trim(q3), ':')[2]) * 1000)))) ~> LimpiarQualifying",
 				"LimpiarQualifying select(mapColumn(",
-				"          qualifyId,",
-				"          raceId,",
-				"          driverId,",
-				"          constructorId,",
-				"          number,",
-				"          position,",
-				"          q1,",
-				"          q2,",
-				"          q3,",
 				"          qualify_id,",
 				"          race_id,",
 				"          driver_id,",
@@ -70,7 +69,29 @@
 				"          q3_ms",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> SelectQualifying"
+				"     skipDuplicateMapOutputs: true) ~> SelectQualifying",
+				"SelectQualifying sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          qualify_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          car_number as integer,",
+				"          qualifying_position as integer,",
+				"          q1_ms as integer,",
+				"          q2_ms as integer,",
+				"          q3_ms as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> SinkQualifying"
 			]
 		}
 	}
