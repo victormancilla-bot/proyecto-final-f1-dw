@@ -62,7 +62,7 @@
 				"          round_number = toShort(trim(round)),",
 				"          circuit_id = toInteger(trim(circuitId)),",
 				"          race_name = initCap(trim(name)),",
-				"          race_date = coalesce(toDate(trim(date), 'yyyy-MM-dd'), toDate(trim(date), 'dd/MM/yyyy'), toDate(trim(date), 'MM-dd-yyyy'), toDate(trim(date), 'dd-MMM-yyyy')),",
+				"          race_date = coalesce(toDate(trim(date), 'yyyy-MM-dd'), toDate(trim(date), 'yyyy/MM/dd'), toDate(trim(date), 'dd/MM/yyyy'), toDate(trim(date), 'MM-dd-yyyy'), toDate(trim(date), 'dd-MMM-yyyy')),",
 				"          race_time_utc = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toTimestamp(null()), toTimestamp(trim(time), 'HH:mm:ss'))) ~> LimpiarRaces",
 				"LimpiarRaces select(mapColumn(",
 				"          race_id,",
