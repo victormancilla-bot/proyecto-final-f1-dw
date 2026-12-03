@@ -15,13 +15,22 @@
 					"name": "Source1"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_circuits_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
 			"transformations": [
 				{
 					"name": "LimpiarCircuits"
 				},
 				{
-					"name": "select1"
+					"name": "select1",
+					"description": "Se está cambiando el nombre de LimpiarCircuits a select1 con las columnas \"circuitId, circuitRef, name, location, country, lat, lng, alt, url, circuit_id, circuit_ref, circuit_name, latitude, longitude, altitude_m\"."
 				}
 			],
 			"scriptLines": [
@@ -49,15 +58,8 @@
 				"          longitude = toDecimal(trim(lng), 9, 6),",
 				"          altitude_m = iif(isNull(alt) || trim(alt) == '' || upper(trim(alt)) == 'N/A' || trim(alt) == '\\\\N', toInteger(null()), toInteger(trim(alt)))) ~> LimpiarCircuits",
 				"LimpiarCircuits select(mapColumn(",
-				"          circuitId,",
-				"          circuitRef,",
-				"          name,",
 				"          location,",
 				"          country,",
-				"          lat,",
-				"          lng,",
-				"          alt,",
-				"          url,",
 				"          circuit_id,",
 				"          circuit_ref,",
 				"          circuit_name,",
@@ -66,7 +68,28 @@
 				"          altitude_m",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> select1"
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}
