@@ -1,0 +1,73 @@
+{
+	"name": "dt_silver_circuits",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_circuits_sql",
+						"type": "DatasetReference"
+					},
+					"name": "Source1"
+				}
+			],
+			"sinks": [],
+			"transformations": [
+				{
+					"name": "LimpiarCircuits"
+				},
+				{
+					"name": "select1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> Source1",
+				"Source1 derive(circuit_id = toInteger(trim(circuitId)),",
+				"          circuit_ref = trim(circuitRef),",
+				"          circuit_name = trim(name),",
+				"          location = initCap(trim(location)),",
+				"          country = iif(upper(trim(country)) == 'USA', 'United States', iif(upper(trim(country)) == 'UK', 'UK', iif(upper(trim(country)) == 'UAE', 'UAE', initCap(trim(country))))),",
+				"          latitude = toDecimal(trim(lat), 9, 6),",
+				"          longitude = toDecimal(trim(lng), 9, 6),",
+				"          altitude_m = iif(isNull(alt) || trim(alt) == '' || upper(trim(alt)) == 'N/A' || trim(alt) == '\\\\N', toInteger(null()), toInteger(trim(alt)))) ~> LimpiarCircuits",
+				"LimpiarCircuits select(mapColumn(",
+				"          circuitId,",
+				"          circuitRef,",
+				"          name,",
+				"          location,",
+				"          country,",
+				"          lat,",
+				"          lng,",
+				"          alt,",
+				"          url,",
+				"          circuit_id,",
+				"          circuit_ref,",
+				"          circuit_name,",
+				"          latitude,",
+				"          longitude,",
+				"          altitude_m",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1"
+			]
+		}
+	}
+}
