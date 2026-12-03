@@ -1,0 +1,108 @@
+{
+	"name": "dt_silver_drivers",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_drivers_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_drivers_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "NumerarDuplicados"
+				},
+				{
+					"name": "EliminarDuplicados"
+				},
+				{
+					"name": "LimpiarDrivers"
+				},
+				{
+					"name": "select1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverId as string,",
+				"          driverRef as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 window(over(driverId),",
+				"     asc(driverId, true),",
+				"     rn = rowNumber()) ~> NumerarDuplicados",
+				"NumerarDuplicados filter(rn == 1) ~> EliminarDuplicados",
+				"EliminarDuplicados derive(driver_id = toInteger(trim(driverId)),",
+				"          driver_ref = trim(driverRef),",
+				"          permanent_number = iif(isNull(number) || trim(number) == '' || trim(number) == '\\\\N', toShort(null()), toShort(trim(number))),",
+				"          driver_code = iif(isNull(code) || trim(code) == '' || trim(code) == '\\\\N', toString(null()), upper(trim(code))),",
+				"          forename = initCap(trim(forename)),",
+				"          surname = initCap(trim(surname)),",
+				"          full_name = concat(initCap(trim(forename)), ' ', initCap(trim(surname))),",
+				"          dob = toDate(trim(dob), 'yyyy-MM-dd'),",
+				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', iif(upper(trim(nationality)) == 'ARGENTINIAN', 'Argentine', initCap(trim(nationality))))) ~> LimpiarDrivers",
+				"LimpiarDrivers select(mapColumn(",
+				"          forename,",
+				"          surname,",
+				"          dob,",
+				"          nationality,",
+				"          driver_id,",
+				"          driver_ref,",
+				"          permanent_number,",
+				"          driver_code,",
+				"          full_name",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}
