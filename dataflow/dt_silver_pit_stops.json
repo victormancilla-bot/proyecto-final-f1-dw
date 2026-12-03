@@ -1,0 +1,102 @@
+{
+	"name": "dt_silver_pit_stops",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "bronze_pit_stops_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "silver_pit_stops_sql",
+						"type": "DatasetReference"
+					},
+					"name": "SinkPitStops"
+				}
+			],
+			"transformations": [
+				{
+					"name": "NumerarDuplicados"
+				},
+				{
+					"name": "EliminarDuplicados"
+				},
+				{
+					"name": "LimpiarPitStops"
+				},
+				{
+					"name": "SelectPitStops"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          stop as string,",
+				"          lap as string,",
+				"          time as string,",
+				"          duration as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 window(over(raceId,",
+				"          driverId,",
+				"          stop),",
+				"     asc(raceId, true),",
+				"     rn = rowNumber()) ~> NumerarDuplicados",
+				"NumerarDuplicados filter(rn == 1) ~> EliminarDuplicados",
+				"EliminarDuplicados derive(race_id = toInteger(trim(raceId)),",
+				"          driver_id = toInteger(trim(driverId)),",
+				"          stop_number = toShort(trim(stop)),",
+				"          lap_number = toShort(trim(lap)),",
+				"          pit_time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toTimestamp(null()), toTimestamp(trim(time), 'HH:mm:ss')),",
+				"          duration_ms = toInteger(trim(milliseconds)),",
+				"          duration_sec = toDecimal(toDouble(trim(milliseconds)) / 1000.0, 8, 3)) ~> LimpiarPitStops",
+				"LimpiarPitStops select(mapColumn(",
+				"          race_id,",
+				"          driver_id,",
+				"          stop_number,",
+				"          lap_number,",
+				"          pit_time,",
+				"          duration_ms,",
+				"          duration_sec",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> SelectPitStops",
+				"SelectPitStops sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          pit_time as timestamp,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3)",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> SinkPitStops"
+			]
+		}
+	}
+}
