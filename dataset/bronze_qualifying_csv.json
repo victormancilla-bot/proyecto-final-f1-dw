@@ -1,0 +1,63 @@
+{
+	"name": "bronze_qualifying_csv",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_adls_f1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Bronze/CSV"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "qualifying.csv",
+				"fileSystem": "raw"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\"",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": [
+			{
+				"name": "qualifyId",
+				"type": "String"
+			},
+			{
+				"name": "raceId",
+				"type": "String"
+			},
+			{
+				"name": "driverId",
+				"type": "String"
+			},
+			{
+				"name": "constructorId",
+				"type": "String"
+			},
+			{
+				"name": "number",
+				"type": "String"
+			},
+			{
+				"name": "position",
+				"type": "String"
+			},
+			{
+				"name": "q1",
+				"type": "String"
+			},
+			{
+				"name": "q2",
+				"type": "String"
+			},
+			{
+				"name": "q3",
+				"type": "String"
+			}
+		]
+	}
+}
