@@ -6,11 +6,37 @@
 		},
 		"type": "MappingDataFlow",
 		"typeProperties": {
-			"sources": [],
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "silver_sprint_results_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
 			"sinks": [],
 			"transformations": [],
 			"scriptLines": [
-				""
+				"source(output(",
+				"          sprint_result_id as integer,",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          constructor_id as integer,",
+				"          grid_position as integer,",
+				"          final_position as integer,",
+				"          position_order as integer,",
+				"          points as decimal(6,2),",
+				"          laps_completed as integer,",
+				"          sprint_time_ms as long,",
+				"          fastest_lap_ms as integer,",
+				"          status_id as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'select sprint_result_id, race_id, driver_id, constructor_id, gridd_position, final_position, position_order, points, laps_completed, sprint_time_ms, fastest_lap_ms, status_id from silver.sprint_results',",
+				"     format: 'query') ~> source1"
 			]
 		}
 	}
