@@ -15,23 +15,51 @@
 					"name": "source1"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "gold_dim_date_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
 			"transformations": [],
 			"scriptLines": [
 				"source(output(",
-				"          race_id as integer,",
-				"          season_year as integer,",
-				"          round_number as integer,",
-				"          circuit_id as integer,",
-				"          race_name as string,",
-				"          race_date as date,",
-				"          race_time_utc as timestamp",
+				"          race_date as date",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     query: 'select race_date from silver.races',",
-				"     format: 'query') ~> source1"
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          date_sk as integer,",
+				"          full_date as date,",
+				"          year as integer,",
+				"          decade as string,",
+				"          quarter as integer,",
+				"          month as integer,",
+				"          month_name as string,",
+				"          day_of_week as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'allErrors',",
+				"     transactionCommit: 'single',",
+				"     reportSuccessOnError: false,",
+				"     mapColumn(",
+				"          full_date = race_date",
+				"     )) ~> sink1"
 			]
 		}
 	}
