@@ -5,7 +5,14 @@
 			{
 				"name": "df_silver_circuits",
 				"type": "ExecuteDataFlow",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "Script1",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 1,
@@ -303,6 +310,32 @@
 						"computeType": "General"
 					},
 					"traceLevel": "Fine"
+				}
+			},
+			{
+				"name": "Script1",
+				"type": "Script",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "ls_sql_dw_f1",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "NonQuery",
+							"text": "IF OBJECT_ID('silver.lap_times','U')             IS NOT NULL TRUNCATE TABLE silver.lap_times;\nIF OBJECT_ID('silver.pit_stops','U')             IS NOT NULL DELETE FROM silver.pit_stops;\nIF OBJECT_ID('silver.qualifying','U')            IS NOT NULL DELETE FROM silver.qualifying;\nIF OBJECT_ID('silver.sprint_results','U')        IS NOT NULL DELETE FROM silver.sprint_results;\nIF OBJECT_ID('silver.results','U')               IS NOT NULL DELETE FROM silver.results;\nIF OBJECT_ID('silver.constructor_results','U')   IS NOT NULL DELETE FROM silver.constructor_results;\nIF OBJECT_ID('silver.constructor_standings','U') IS NOT NULL DELETE FROM silver.constructor_standings;\nIF OBJECT_ID('silver.driver_standings','U')      IS NOT NULL DELETE FROM silver.driver_standings;\nIF OBJECT_ID('silver.quarantine_results','U')    IS NOT NULL DELETE FROM silver.quarantine_results;\nIF OBJECT_ID('silver.races','U')                 IS NOT NULL DELETE FROM silver.races;\nIF OBJECT_ID('silver.drivers','U')               IS NOT NULL DELETE FROM silver.drivers;\nIF OBJECT_ID('silver.constructors','U')          IS NOT NULL DELETE FROM silver.constructors;\nIF OBJECT_ID('silver.circuits','U')              IS NOT NULL DELETE FROM silver.circuits;\nIF OBJECT_ID('silver.status','U')                IS NOT NULL DELETE FROM silver.status;\nIF OBJECT_ID('silver.seasons','U')               IS NOT NULL DELETE FROM silver.seasons;"
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
 				}
 			}
 		],
