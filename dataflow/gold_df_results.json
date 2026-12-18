@@ -25,7 +25,7 @@
 			"sinks": [
 				{
 					"dataset": {
-						"referenceName": "gold_sprint_results_sql",
+						"referenceName": "gold_race_results_sql",
 						"type": "DatasetReference"
 					},
 					"name": "sink1"
@@ -116,8 +116,8 @@
 				"select2 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
-				"          sprint_result_sk as long,",
-				"          sprint_result_id as integer,",
+				"          result_sk as long,",
+				"          result_id as integer,",
 				"          race_sk as integer,",
 				"          date_sk as integer,",
 				"          driver_sk as integer,",
@@ -129,11 +129,14 @@
 				"          position_order as integer,",
 				"          points as decimal(6,2),",
 				"          laps_completed as integer,",
-				"          sprint_time_ms as long,",
+				"          race_time_ms as long,",
 				"          fastest_lap_ms as integer,",
-				"          is_sprint_win as integer,",
+				"          fastest_lap_speed_kph as decimal(6,3),",
+				"          is_win as integer,",
+				"          is_podium as integer,",
 				"          is_dnf as integer,",
 				"          positions_gained as integer,",
+				"          driver_age_at_race as decimal(4,1),",
 				"          {_loaded_at} as timestamp",
 				"     ),",
 				"     deletable:false,",
@@ -145,7 +148,19 @@
 				"     skipDuplicateMapOutputs: true,",
 				"     errorHandlingOption: 'allErrors',",
 				"     transactionCommit: 'single',",
-				"     reportSuccessOnError: false) ~> sink1"
+				"     reportSuccessOnError: false,",
+				"     mapColumn(",
+				"          result_id,",
+				"          driver_sk,",
+				"          grid_position,",
+				"          final_position,",
+				"          position_order,",
+				"          points,",
+				"          laps_completed,",
+				"          race_time_ms,",
+				"          fastest_lap_ms,",
+				"          fastest_lap_speed_kph",
+				"     )) ~> sink1"
 			]
 		}
 	}

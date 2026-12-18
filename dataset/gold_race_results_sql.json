@@ -1,5 +1,5 @@
 {
-	"name": "gold_race_status_sql",
+	"name": "gold_race_results_sql",
 	"properties": {
 		"linkedServiceName": {
 			"referenceName": "ls_sql_dw_f1",
