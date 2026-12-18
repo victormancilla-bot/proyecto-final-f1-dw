@@ -20,6 +20,27 @@
 						"type": "DatasetReference"
 					},
 					"name": "dimDriver"
+				},
+				{
+					"dataset": {
+						"referenceName": "gold_dim_race_sql",
+						"type": "DatasetReference"
+					},
+					"name": "dimRace"
+				},
+				{
+					"dataset": {
+						"referenceName": "gold_dim_constructor_sql",
+						"type": "DatasetReference"
+					},
+					"name": "dimConstructor"
+				},
+				{
+					"dataset": {
+						"referenceName": "gold_dim_status_sql",
+						"type": "DatasetReference"
+					},
+					"name": "dimStatus"
 				}
 			],
 			"sinks": [
@@ -42,7 +63,7 @@
 					"name": "select2"
 				},
 				{
-					"name": "derivedColumn1"
+					"name": "cast1"
 				}
 			],
 			"scriptLines": [
@@ -82,6 +103,41 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> dimDriver",
+				"source(output(",
+				"          race_sk as integer,",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimRace",
+				"source(output(",
+				"          constructor_sk as integer,",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          constructor_name as string,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimConstructor",
+				"source(output(",
+				"          status_sk as integer,",
+				"          status_id as integer,",
+				"          status_description as string,",
+				"          status_category as string,",
+				"          is_finished_flag as boolean",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimStatus",
 				"dimDriver select(mapColumn(",
 				"          driver_sk,",
 				"          driver_id",
@@ -92,7 +148,7 @@
 				"     multiple: false,",
 				"     pickup: 'any',",
 				"     broadcast: 'auto')~> lookup1",
-				"derivedColumn1 select(mapColumn(",
+				"lookup1 select(mapColumn(",
 				"          result_id,",
 				"          race_id,",
 				"          driver_id = source1@driver_id,",
@@ -112,8 +168,11 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select2",
-				"lookup1 derive() ~> derivedColumn1",
-				"select2 sink(allowSchemaDrift: true,",
+				"select2 cast(output(",
+				"          result_id as integer",
+				"     ),",
+				"     errors: true) ~> cast1",
+				"cast1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          result_sk as long,",
