@@ -24,7 +24,11 @@
 					"name": "sink1"
 				}
 			],
-			"transformations": [],
+			"transformations": [
+				{
+					"name": "select1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
 				"          constructor_id as integer,",
@@ -35,9 +39,16 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'select constructor_id, constructor_ref, constructor_name, nationality from silver.constructors',",
-				"     format: 'query') ~> source1",
-				"source1 sink(allowSchemaDrift: true,",
+				"     format: 'table') ~> source1",
+				"source1 select(mapColumn(",
+				"          constructor_id,",
+				"          constructor_ref,",
+				"          constructor_name,",
+				"          nationality",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          constructor_sk as integer,",
@@ -56,7 +67,13 @@
 				"     skipDuplicateMapOutputs: true,",
 				"     errorHandlingOption: 'allErrors',",
 				"     transactionCommit: 'single',",
-				"     reportSuccessOnError: false) ~> sink1"
+				"     reportSuccessOnError: false,",
+				"     mapColumn(",
+				"          constructor_id,",
+				"          constructor_ref,",
+				"          constructor_name,",
+				"          nationality",
+				"     )) ~> sink1"
 			]
 		}
 	}

@@ -24,7 +24,11 @@
 					"name": "sink1"
 				}
 			],
-			"transformations": [],
+			"transformations": [
+				{
+					"name": "select1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
 				"          status_id as integer,",
@@ -35,9 +39,16 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'select status_id, status_description, status_category, is_finished_flag from silver.status',",
-				"     format: 'query') ~> source1",
-				"source1 sink(allowSchemaDrift: true,",
+				"     format: 'table') ~> source1",
+				"source1 select(mapColumn(",
+				"          status_id,",
+				"          status_description,",
+				"          status_category,",
+				"          is_finished_flag",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          status_sk as integer,",
@@ -56,7 +67,13 @@
 				"     skipDuplicateMapOutputs: true,",
 				"     errorHandlingOption: 'allErrors',",
 				"     transactionCommit: 'single',",
-				"     reportSuccessOnError: false) ~> sink1"
+				"     reportSuccessOnError: false,",
+				"     mapColumn(",
+				"          status_id,",
+				"          status_description,",
+				"          status_category,",
+				"          is_finished_flag",
+				"     )) ~> sink1"
 			]
 		}
 	}

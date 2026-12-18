@@ -24,17 +24,40 @@
 					"name": "sink1"
 				}
 			],
-			"transformations": [],
+			"transformations": [
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "aggregate1"
+				},
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
-				"          race_date as date",
+				"          race_id as integer,",
+				"          season_year as short,",
+				"          round_number as integer,",
+				"          circuit_id as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'select race_date from silver.races',",
-				"     format: 'query') ~> source1",
-				"source1 sink(allowSchemaDrift: true,",
+				"     format: 'table') ~> source1",
+				"source1 filter(!isNull(race_date)) ~> filter1",
+				"filter1 aggregate(groupBy(race_date),",
+				"     {dummy = count(1)} = ERROR_FUNCTION('')) ~> aggregate1",
+				"aggregate1 derive(date_key = ERROR_FUNCTION(''),",
+				"          columna1 = ERROR_FUNCTION(''),",
+				"          columna2 = ERROR_FUNCTION(''),",
+				"          columna4 = ERROR_FUNCTION(''),",
+				"          columna3 = ERROR_FUNCTION('')) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          date_sk as integer,",
