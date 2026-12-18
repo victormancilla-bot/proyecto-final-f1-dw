@@ -23,10 +23,10 @@
 				},
 				{
 					"dataset": {
-						"referenceName": "gold_dim_race_sql",
+						"referenceName": "gold_dim_circuit_sql",
 						"type": "DatasetReference"
 					},
-					"name": "dimRace"
+					"name": "dimCircuit"
 				},
 				{
 					"dataset": {
@@ -41,6 +41,13 @@
 						"type": "DatasetReference"
 					},
 					"name": "dimStatus"
+				},
+				{
+					"dataset": {
+						"referenceName": "gold_dim_race_sql",
+						"type": "DatasetReference"
+					},
+					"name": "dimRaces"
 				}
 			],
 			"sinks": [
@@ -64,6 +71,33 @@
 				},
 				{
 					"name": "cast1"
+				},
+				{
+					"name": "lookup2"
+				},
+				{
+					"name": "select3"
+				},
+				{
+					"name": "select4"
+				},
+				{
+					"name": "select5"
+				},
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "lookup3"
+				},
+				{
+					"name": "lookup4"
+				},
+				{
+					"name": "select6"
+				},
+				{
+					"name": "lookup5"
 				}
 			],
 			"scriptLines": [
@@ -104,18 +138,20 @@
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> dimDriver",
 				"source(output(",
-				"          race_sk as integer,",
-				"          race_id as integer,",
-				"          season_year as integer,",
-				"          round_number as integer,",
-				"          race_name as string,",
-				"          race_date as date,",
-				"          race_time_utc as timestamp",
+				"          circuit_sk as integer,",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> dimRace",
+				"     format: 'table') ~> dimCircuit",
 				"source(output(",
 				"          constructor_sk as integer,",
 				"          constructor_id as integer,",
@@ -138,21 +174,34 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> dimStatus",
+				"source(output(",
+				"          race_sk as integer,",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> dimRaces",
 				"dimDriver select(mapColumn(",
 				"          driver_sk,",
 				"          driver_id",
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select1",
-				"source1, select1 lookup(source1@driver_id == select1@driver_id,",
+				"source1, select6 lookup(source1@driver_id == select1@driver_id,",
 				"     multiple: false,",
 				"     pickup: 'any',",
 				"     broadcast: 'auto')~> lookup1",
-				"lookup1 select(mapColumn(",
+				"derivedColumn1 select(mapColumn(",
 				"          result_id,",
-				"          race_id,",
+				"          race_id = source1@race_id,",
 				"          driver_id = source1@driver_id,",
-				"          constructor_id,",
+				"          constructor_id = source1@constructor_id,",
 				"          car_number,",
 				"          grid_position,",
 				"          final_position,",
@@ -162,7 +211,7 @@
 				"          race_time_ms,",
 				"          fastest_lap_ms,",
 				"          fastest_lap_speed_kph,",
-				"          status_id,",
+				"          status_id = source1@status_id,",
 				"          driver_sk,",
 				"          driver_id = select1@driver_id",
 				"     ),",
@@ -172,6 +221,47 @@
 				"          result_id as integer",
 				"     ),",
 				"     errors: true) ~> cast1",
+				"lookup1, select4 lookup(ERROR_FUNCTION('') == ERROR_FUNCTION(''),",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup2",
+				"dimCircuit select(mapColumn(",
+				"          circuit_sk,",
+				"          circuit_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select3",
+				"dimConstructor select(mapColumn(",
+				"          constructor_sk,",
+				"          constructor_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select4",
+				"dimStatus select(mapColumn(",
+				"          status_sk,",
+				"          status_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select5",
+				"lookup5 derive() ~> derivedColumn1",
+				"lookup2, select5 lookup(ERROR_FUNCTION('') == ERROR_FUNCTION(''),",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup3",
+				"lookup3, select3 lookup(ERROR_FUNCTION('') == ERROR_FUNCTION(''),",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup4",
+				"dimRaces select(mapColumn(",
+				"          race_sk,",
+				"          race_id",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select6",
+				"lookup4, select1 lookup(ERROR_FUNCTION('') == ERROR_FUNCTION(''),",
+				"     multiple: false,",
+				"     pickup: 'any',",
+				"     broadcast: 'auto')~> lookup5",
 				"cast1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
