@@ -33,6 +33,9 @@
 				},
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "select1"
 				}
 			],
 			"scriptLines": [
@@ -51,13 +54,23 @@
 				"     format: 'table') ~> source1",
 				"source1 filter(!isNull(race_date)) ~> filter1",
 				"filter1 aggregate(groupBy(race_date),",
-				"     {dummy = count(1)} = ERROR_FUNCTION('')) ~> aggregate1",
-				"aggregate1 derive(date_key = ERROR_FUNCTION(''),",
-				"          columna1 = ERROR_FUNCTION(''),",
-				"          columna2 = ERROR_FUNCTION(''),",
-				"          columna4 = ERROR_FUNCTION(''),",
-				"          columna3 = ERROR_FUNCTION('')) ~> derivedColumn1",
-				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     dummy = count (1)) ~> aggregate1",
+				"aggregate1 derive(date_key = toInteger(toString(race_date, 'yyyyMMdd')),",
+				"          year = year(race_date),",
+				"          month = month(race_date),",
+				"          day = dayOfMonth(race_date),",
+				"          quarter = toInteger(ceil(month(race_date) / 3.0))) ~> derivedColumn1",
+				"derivedColumn1 select(mapColumn(",
+				"          race_date,",
+				"          date_key,",
+				"          year,",
+				"          month,",
+				"          day,",
+				"          quarter",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          date_sk as integer,",
@@ -81,7 +94,11 @@
 				"     transactionCommit: 'single',",
 				"     reportSuccessOnError: false,",
 				"     mapColumn(",
-				"          full_date = race_date",
+				"          date_sk = date_key,",
+				"          full_date = race_date,",
+				"          year,",
+				"          quarter,",
+				"          month",
 				"     )) ~> sink1"
 			]
 		}
